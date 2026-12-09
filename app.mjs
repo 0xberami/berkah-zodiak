@@ -159,6 +159,12 @@ function horoscope(sign, dateStr) {
   };
 }
 
+function publicUrl(c, path) {
+  const url = new URL(c.req.url);
+  const proto = c.req.header("x-forwarded-proto") || (url.hostname === "localhost" ? "http" : "https");
+  return `${proto}://${url.host}${path}`;
+}
+
 // ---------- HTTP layer ----------
 
 app.use("*", cors({ origin: "*", exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"] }));
@@ -173,16 +179,14 @@ app.get("/", (c) =>
 );
 
 app.get("/.well-known/x402", (c) => {
-  const url = new URL(c.req.url);
   return c.json({
     version: 2,
-    resources: [`${url.origin}/horoscope`],
+    resources: [publicUrl(c, "/horoscope")],
   });
 });
 
 app.get("/openapi.json", (c) => {
-  const url = new URL(c.req.url);
-  const offer = buildOffer(`${url.origin}/horoscope`);
+  const offer = buildOffer(publicUrl(c, "/horoscope"));
   return c.json({
     openapi: "3.0.3",
     info: {
@@ -212,8 +216,7 @@ app.get("/openapi.json", (c) => {
 });
 
 app.get("/horoscope", async (c) => {
-  const url = new URL(c.req.url);
-  const offer = buildOffer(`${url.origin}/horoscope`);
+  const offer = buildOffer(publicUrl(c, "/horoscope"));
   const encoded = c.req.header("PAYMENT-SIGNATURE");
 
   if (!encoded) {
