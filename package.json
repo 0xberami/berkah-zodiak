@@ -1,0 +1,1 @@
+{"dependencies":{"@hono/node-server":"^1.13.0","hono":"^4.6.0"},"description":"Daily horoscope API paid per call with x402 (USDC on Base). $0.001 per call.","name":"berkah-zodiak","private":true,"scripts":{"start":"node index.mjs"},"type":"module","version":"1.0.0"}
