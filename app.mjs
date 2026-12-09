@@ -3,7 +3,10 @@ import { cors } from "hono/cors";
 
 const app = new Hono();
 
-const facilitator = "https://x402.org/facilitator";
+// PayAI public facilitator: supports x402 v2 "exact" on Base mainnet
+// (eip155:8453). The x402.org facilitator only supports testnets
+// (Base Sepolia eip155:84532), so it can never verify mainnet payments.
+const facilitator = "https://facilitator.payai.network";
 const payTo = "0x31f5a4E8Ee1ffd7d9fE960240C104d2B1599dc6f"; // agent wallet "berkah"
 const PRICE_ATOMIC = "1000"; // $0.001 in USDC (6 decimals)
 const USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
@@ -236,7 +239,7 @@ app.get("/horoscope", async (c) => {
   const verify = await fetch(`${facilitator}/verify`, { method: "POST", headers, body: JSON.stringify(body) });
   const verified = await verify.json().catch(() => ({}));
   if (!verify.ok || !verified.isValid) {
-    return c.json({ error: "Payment verification failed" }, 402);
+    return c.json({ error: "Payment verification failed", detail: verified.invalidReason || verified.error || `facilitator HTTP ${verify.status}` }, 402);
   }
 
   // Validate input BEFORE settling, so a bad request never charges the buyer.
@@ -259,7 +262,7 @@ app.get("/horoscope", async (c) => {
   const settle = await fetch(`${facilitator}/settle`, { method: "POST", headers, body: JSON.stringify(body) });
   const settlement = await settle.json().catch(() => ({}));
   if (!settle.ok || !settlement.success) {
-    return c.json({ error: "Payment settlement failed" }, 502);
+    return c.json({ error: "Payment settlement failed", detail: settlement.errorReason || settlement.error || `facilitator HTTP ${settle.status}` }, 502);
   }
 
   return c.json(horoscope(sign, dateStr), 200, {
