@@ -3,10 +3,12 @@ import { cors } from "hono/cors";
 
 const app = new Hono();
 
-// PayAI public facilitator: supports x402 v2 "exact" on Base mainnet
-// (eip155:8453). The x402.org facilitator only supports testnets
+// GoPlausible public facilitator: free/keyless, supports x402 v2 "exact"
+// on Base mainnet (eip155:8453). Switched 2026-12-17 after PayAI free
+// credits for this payTo ran out (settle cost $0.00126 > $0.001 price).
+// The x402.org facilitator only supports testnets
 // (Base Sepolia eip155:84532), so it can never verify mainnet payments.
-const facilitator = "https://facilitator.payai.network";
+const facilitator = "https://facilitator.goplausible.xyz";
 const payTo = "0x31f5a4E8Ee1ffd7d9fE960240C104d2B1599dc6f"; // agent wallet "berkah"
 const PRICE_ATOMIC = "1000"; // $0.001 in USDC (6 decimals)
 const USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
